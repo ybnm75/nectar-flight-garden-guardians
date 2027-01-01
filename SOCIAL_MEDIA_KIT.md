@@ -46,36 +46,29 @@ Teaser video: [download the 14-second live-gameplay LinkedIn MP4](https://github
 
 Upload the MP4 directly to LinkedIn so it autoplays in the feed, then paste the post copy above.
 
-## Instagram Reel — 25-second structure
+## Instagram Reel
 
-**0–2 seconds — Hook**  
-On-screen text: “I rebuilt a childhood feeling as my own game.”
+Video: [download the 14-second vertical Reel](https://github.com/ybnm75/nectar-flight-garden-guardians/releases/download/v1.0.0/nectar-flight-instagram-reel.mp4).
 
-**2–6 seconds — Reveal**  
-Show the title screen, then Pip taking flight. Text: “Nectar Flight: Garden Guardians”
+Post caption:
 
-**6–12 seconds — Gameplay montage**  
-Cut between ring flying, pollen collection, boosting over the pond, and dew pickups.
+One prompt started this. Then it became a playable world. 🐝
 
-**12–18 seconds — Conflict**  
-Show incoming hornet projectiles, the sonic pulse, and Captain Vesper's boss bar.
+I built **Nectar Flight: Garden Guardians**—an original browser game with high-speed flight,
+pollen runs, sonic combat, a boss battle, and a race through a lightning storm.
 
-**18–22 seconds — Finale**  
-Show rain, lightning, and the final delivery run. Text: “Four chapters. One garden to save.”
+The native gameplay systems were prototyped with **Blood 0.0.30**, a new pre-alpha programming
+language, while Three.js powers the edition anyone can play in a browser.
 
-**22–25 seconds — Call to action**  
-Return to a wide garden shot. Text: “Play free — link in bio.”
+Play free through the link in my bio. Would you take on Captain Vesper?
 
-Suggested audio direction: energetic orchestral percussion with a brief quiet beat before the boss
-reveal. Use music you own or music licensed through Instagram's library.
+#IndieGame #GameDev #BloodLang #ThreeJS #WebGame #BuildInPublic #OpenSource
 
-## Instagram caption
+## Instagram Story teaser
 
-From childhood nostalgia to a playable original adventure. 🐝🌻
+Video: [download the 8-second vertical Story](https://github.com/ybnm75/nectar-flight-garden-guardians/releases/download/v1.0.0/nectar-flight-instagram-story.mp4).
 
-I built Nectar Flight: Garden Guardians—a cinematic bee-flight game with exploration, combat, a
-boss battle, dynamic weather, and a full four-chapter story campaign.
+Upload the Story, add Instagram's **Link** sticker in the open lower area, and point it to:
+https://ybnm75.github.io/nectar-flight-garden-guardians/
 
-Play it free in your browser and tell me your Guardian rank. Link in bio.
-
-#IndieGame #GameDev #ThreeJS #WebGame #IndieDeveloper #OpenSource
+Optional sticker text: **PLAY THE GAME**
