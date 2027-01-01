@@ -6,6 +6,8 @@
 /.edge-*/
 /.vercel/
 /node_modules/
+/social/.build/
+/social/teaser-contact-sheet.png
 
 # Logs and operating-system files
 *.log
