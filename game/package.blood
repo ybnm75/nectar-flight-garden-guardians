@@ -1,0 +1,16 @@
+Package {
+    name: "nectar_flight"
+    version: "0.1.0"
+    entry: "nectar_flight.main"
+    caps: []
+    ffi: Ffi {
+        symbols: ["nf_*"]
+        windows: Link {
+            c_sources: ["native/bridge.c"]
+            include_dirs: ["vendor/raylib/include"]
+            lib_dirs: ["vendor/raylib/lib"]
+            libs: ["raylibdll"]
+            ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"]
+        }
+    }
+}

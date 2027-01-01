@@ -1,0 +1,28 @@
+namespace nectar_flight
+
+priv extern service Native {
+    fn init() -> () = "nf_init"
+    fn close() -> () = "nf_close"
+    fn should_close() -> bool = "nf_should_close"
+    fn dt() -> f32 = "nf_dt"
+    fn key_down(key: i32) -> bool = "nf_key_down"
+    fn key_pressed(key: i32) -> bool = "nf_key_pressed"
+    fn mouse_dx() -> f32 = "nf_mouse_dx"
+    fn mouse_dy() -> f32 = "nf_mouse_dy"
+    fn sound(id: i32) -> () = "nf_sound"
+    fn begin_frame(storm: f32) -> () = "nf_begin_frame"
+    fn begin_world(x: f32, y: f32, z: f32, yaw: f32, pitch: f32) -> () = "nf_begin_world"
+    fn end_world() -> () = "nf_end_world"
+    fn end_frame() -> () = "nf_end_frame"
+    fn draw_world(storm: f32) -> () = "nf_draw_world"
+    fn draw_bee(x: f32, y: f32, z: f32, yaw: f32, pitch: f32, wing: f32, hurt: f32) -> () = "nf_draw_bee"
+    fn draw_ring(x: f32, y: f32, z: f32, scale: f32, active: i32) -> () = "nf_draw_ring"
+    fn draw_flower(x: f32, y: f32, z: f32, kind: i32, active: i32) -> () = "nf_draw_flower"
+    fn draw_hornet(x: f32, y: f32, z: f32, yaw: f32, phase: f32, alive: i32) -> () = "nf_draw_hornet"
+    fn draw_pulse(x: f32, y: f32, z: f32, radius: f32) -> () = "nf_draw_pulse"
+    fn draw_hud(mission: i32, score: i32, health: f32, energy: f32, nectar: f32, progress: i32, total: i32, timer: f32, pulse_cd: f32) -> () = "nf_draw_hud"
+    fn draw_title(best: i32) -> () = "nf_draw_title"
+    fn draw_briefing(chapter: i32) -> () = "nf_draw_briefing"
+    fn draw_pause() -> () = "nf_draw_pause"
+    fn draw_ending(score: i32, won: i32) -> () = "nf_draw_ending"
+}

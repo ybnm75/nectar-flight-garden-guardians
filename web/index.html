@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Nectar Flight: Garden Guardians</title>
+  <meta name="description" content="Fly, fight, and save the final Golden Bloom in an original cinematic bee adventure built with Blood and Three.js.">
+  <meta name="theme-color" content="#172b36">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nectar Flight: Garden Guardians">
+  <meta property="og:description" content="A cinematic third-person bee-flight adventure. Play the complete four-chapter campaign in your browser.">
+  <meta property="og:url" content="https://ybnm75.github.io/nectar-flight-garden-guardians/">
+  <meta property="og:image" content="https://ybnm75.github.io/nectar-flight-garden-guardians/media/gameplay-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nectar Flight: Garden Guardians">
+  <meta name="twitter:description" content="An original cinematic bee-flight adventure, playable in your browser.">
+  <meta name="twitter:image" content="https://ybnm75.github.io/nectar-flight-garden-guardians/media/gameplay-preview.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game"></div>
+
+  <section id="title" class="panel fullscreen visible">
+    <div class="title-card">
+      <p class="eyebrow">AN ORIGINAL FLIGHT ADVENTURE</p>
+      <h1>NECTAR<br><span>FLIGHT</span></h1>
+      <h2>Garden Guardians</h2>
+      <p class="tagline">Master the wind. Save the harvest. Bring hope home.</p>
+      <p class="campaign-label">STORY CAMPAIGN · FOUR CHAPTERS · ORIGINAL WORLD</p>
+      <button id="startButton">Begin Adventure</button>
+      <p id="bestScore" class="score-line">BEST SCORE 000000</p>
+      <p class="small">Made with Blood game logic and an original procedural world</p>
+    </div>
+  </section>
+
+  <section id="story" class="panel fullscreen cinematic-panel">
+    <div class="story-vignette"></div>
+    <div class="story-copy">
+      <p id="storyKicker" class="eyebrow">PROLOGUE</p>
+      <h2 id="storyTitle">The Last Golden Bloom</h2>
+      <p id="storyText"></p>
+      <div class="story-actions">
+        <button id="storyNext">Continue</button>
+        <button id="storySkip" class="text-button">Skip cinematic</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="briefing" class="panel fullscreen">
+    <div class="dialog-card">
+      <p id="chapter" class="eyebrow">CHAPTER 1</p>
+      <h2 id="speaker">Captain Clover</h2>
+      <p id="dialogue"></p>
+      <p id="dialogue2" class="muted"></p>
+      <button id="acceptButton">Accept Mission</button>
+    </div>
+  </section>
+
+  <section id="hud">
+    <div class="mission-card glass">
+      <p id="missionName" class="eyebrow">FLIGHT SCHOOL</p>
+      <p id="objective">Fly through the golden rings</p>
+      <p id="progress">Progress 0 / 8</p>
+    </div>
+    <div class="status-card glass">
+      <p id="score">SCORE 000000</p>
+      <div class="meter"><label>Health</label><i><b id="healthBar"></b></i></div>
+      <div class="meter"><label>Energy</label><i><b id="energyBar"></b></i></div>
+      <div class="meter"><label>Pollen</label><i><b id="pollenBar"></b></i></div>
+    </div>
+    <div id="timer"></div>
+    <div id="pulseStatus"></div>
+    <div id="combo"></div>
+    <div id="bossBar" class="glass"><label>VESPER · HORNET CAPTAIN</label><i><b></b></i></div>
+    <div id="crosshair">•</div>
+    <div class="controls">WASD fly · Mouse look · Space/Ctrl rise/fall · Shift boost · E pulse · P pause</div>
+  </section>
+
+  <div id="radio" class="radio-card">
+    <div id="radioPortrait">◆</div>
+    <div><strong id="radioSpeaker">Captain Clover</strong><p id="radioText"></p></div>
+  </div>
+
+  <div id="letterboxTop" class="letterbox"></div>
+  <div id="letterboxBottom" class="letterbox"></div>
+
+  <section id="pause" class="panel fullscreen">
+    <div class="compact-card">
+      <p class="eyebrow">WINGS AT REST</p>
+      <h2>Paused</h2>
+      <button id="resumeButton">Resume</button>
+      <button id="restartButton" class="secondary">Restart Adventure</button>
+    </div>
+  </section>
+
+  <section id="ending" class="panel fullscreen">
+    <div class="ending-card">
+      <p id="endingEyebrow" class="eyebrow">MISSION COMPLETE</p>
+      <h2 id="endingTitle">The Garden Is Safe</h2>
+      <p id="endingText">The final pollen reached the hive before the storm.</p>
+      <p id="finalScore" class="final-score">000000</p>
+      <button id="titleButton">Return to Title</button>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+  <script src="vendor/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

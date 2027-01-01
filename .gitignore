@@ -1,0 +1,13 @@
+# Local toolchains and generated output
+/LLVM-23.1.7-win64/
+/tools/
+/dist/
+/artifacts/
+/.edge-*/
+/.vercel/
+/node_modules/
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
