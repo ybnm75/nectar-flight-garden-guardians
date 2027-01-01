@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
+$captureRoot = Join-Path $PSScriptRoot 'captures-live'
 $build = Join-Path $PSScriptRoot '.build'
 $output = Join-Path $PSScriptRoot 'nectar-flight-linkedin-teaser.mp4'
 $fontBold = 'C\:/Windows/Fonts/segoeuib.ttf'
@@ -8,63 +9,55 @@ $fontRegular = 'C\:/Windows/Fonts/segoeui.ttf'
 
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 
-$scenes = @(
-    @{ Image = 'web/media/gameplay-preview.png'; Main = 'ONE PROMPT STARTED IT.'; Sub = 'A childhood idea became a playable prototype.'; Phase = '0.0' },
-    @{ Image = 'social/story-preview.png'; Main = 'THEN IT NEEDED A WORLD.'; Sub = 'Characters + missions + a four-chapter story'; Phase = '0.8' },
-    @{ Image = 'web/media/gameplay-preview.png'; Main = 'FLIGHT. EXPLORATION. GAMEPLAY.'; Sub = 'Boosting + pollen combos + dynamic weather'; Phase = '1.6' },
-    @{ Image = 'social/boss-preview.png'; Main = 'AND REAL GAME LOGIC.'; Sub = 'Projectile combat + health + a multi-hit boss'; Phase = '2.4' },
-    @{ Image = 'web/media/gameplay-preview.png'; Main = 'BUILT WITH BLOOD + THREE.JS'; Sub = 'Fast checks + tested logic | Play free at the link in post'; Phase = '3.2' }
+$takes = @(
+    @{ Name = 'flight'; Duration = 2.8 },
+    @{ Name = 'boss'; Duration = 5.8 },
+    @{ Name = 'storm'; Duration = 5.8 }
 )
 
-for ($i = 0; $i -lt $scenes.Count; $i++) {
-    $scene = $scenes[$i]
-    $source = Join-Path $root $scene.Image
-    $target = Join-Path $build ("scene-{0}.mp4" -f ($i + 1))
-    $mainColor = if ($i -eq 4) { '0xFFD84F' } else { 'white' }
-    $filter = @(
-        "scale=2048:1152"
-        "setsar=1"
-        "crop=1920:1080:x='(iw-ow)/2+20*sin(t*0.45+$($scene.Phase))':y='(ih-oh)/2+10*cos(t*0.37+$($scene.Phase))'"
-        "drawbox=x=0:y=0:w=iw:h=ih:color=0x071219@0.12:t=fill"
-        "drawbox=x=96:y=732:w=1728:h=244:color=0x071219@0.94:t=fill"
-        "drawbox=x=96:y=732:w=12:h=244:color=0xFFD84F@1.0:t=fill"
-        "drawtext=fontfile='$fontBold':text='$($scene.Main)':fontsize=70:fontcolor=${mainColor}:x=145:y=775:shadowcolor=black@0.8:shadowx=4:shadowy=4"
-        "drawtext=fontfile='$fontRegular':text='$($scene.Sub)':fontsize=31:fontcolor=0xDDECEF:x=149:y=884:shadowcolor=black@0.8:shadowx=3:shadowy=3"
-        "fade=t=in:st=0:d=0.18"
-        "fade=t=out:st=3.78:d=0.22"
-        "fps=30"
-        "format=yuv420p"
-    ) -join ','
-
-    $arguments = @(
-        '-y', '-loop', '1', '-i', $source, '-t', '4',
-        '-vf', $filter, '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
-        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', $target
-    )
-    & ffmpeg @arguments
-    if ($LASTEXITCODE -ne 0) { throw "Scene $($i + 1) failed to render." }
+foreach ($take in $takes) {
+    $source = Join-Path $captureRoot $take.Name
+    $metaPath = Join-Path $source 'capture.json'
+    if (-not (Test-Path -LiteralPath $metaPath)) {
+        throw "Missing live capture for $($take.Name). Run: node social/capture-gameplay.mjs"
+    }
+    $meta = Get-Content -Raw $metaPath | ConvertFrom-Json
+    $fps = ([double]$meta.fps).ToString([Globalization.CultureInfo]::InvariantCulture)
+    $target = Join-Path $build ("take-{0}.mp4" -f $take.Name)
+    & ffmpeg -y -framerate $fps -i (Join-Path $source 'live-%05d.jpg') `
+        -t $take.Duration -vf 'fps=30,scale=1920:1080,setsar=1' -an `
+        -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p $target
+    if ($LASTEXITCODE -ne 0) { throw "Failed to prepare $($take.Name) take." }
 }
 
-$silent = Join-Path $build 'teaser-silent.mp4'
-$sceneFiles = 1..5 | ForEach-Object { Join-Path $build ("scene-{0}.mp4" -f $_) }
-$concatArgs = @('-y')
-foreach ($sceneFile in $sceneFiles) { $concatArgs += @('-i', $sceneFile) }
-$concatArgs += @(
-    '-filter_complex', '[0:v][1:v][2:v][3:v][4:v]concat=n=5:v=1:a=0[v]',
-    '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
-    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', $silent
-)
-& ffmpeg @concatArgs
-if ($LASTEXITCODE -ne 0) { throw 'Scene assembly failed.' }
+$silent = Join-Path $build 'live-teaser-silent.mp4'
+$flight = Join-Path $build 'take-flight.mp4'
+$boss = Join-Path $build 'take-boss.mp4'
+$storm = Join-Path $build 'take-storm.mp4'
 
-$audio = Join-Path $build 'teaser-audio.wav'
-$tone = 'aevalsrc=0.025*(sin(2*PI*110*t)+0.72*sin(2*PI*164.81*t)+0.52*sin(2*PI*220*t)):s=48000:d=20'
-$noise = 'anoisesrc=color=pink:duration=20:sample_rate=48000:amplitude=0.12'
-$audioFilter = "[0:a]lowpass=f=1400,tremolo=f=2:d=0.45,afade=t=in:st=0:d=0.6,afade=t=out:st=18.7:d=1.3[music];[1:a]highpass=f=4200,volume='if(lt(mod(t,0.5),0.04),0.1*exp(-mod(t,0.5)*70),0)':eval=frame[beat];[music][beat]amix=inputs=2:normalize=0,alimiter=limit=0.85[out]"
+$filter = @(
+    '[0:v][1:v][2:v]concat=n=3:v=1:a=0[base]'
+    "[base]drawbox=x=250:y=790:w=1420:h=192:color=0x071219@0.9:t=fill:enable='between(t,0.2,2.45)',drawbox=x=250:y=790:w=12:h=192:color=0xFFD84F:t=fill:enable='between(t,0.2,2.45)',drawtext=fontfile='$fontBold':text='ONE PROMPT STARTED IT.':fontsize=68:fontcolor=white:x=300:y=820:enable='between(t,0.2,2.45)',drawtext=fontfile='$fontRegular':text='Then the prototype had to become a real game.':fontsize=29:fontcolor=0xDDECEF:x=304:y=914:enable='between(t,0.2,2.45)'[s1]"
+    "[s1]drawbox=x=250:y=790:w=1420:h=192:color=0x071219@0.9:t=fill:enable='between(t,3.05,5.15)',drawbox=x=250:y=790:w=12:h=192:color=0xFFD84F:t=fill:enable='between(t,3.05,5.15)',drawtext=fontfile='$fontBold':text='REAL COMBAT.':fontsize=68:fontcolor=white:x=300:y=820:enable='between(t,3.05,5.15)',drawtext=fontfile='$fontRegular':text='Incoming stings + evasive flight + a multi-hit boss':fontsize=29:fontcolor=0xDDECEF:x=304:y=914:enable='between(t,3.05,5.15)'[s2]"
+    "[s2]drawbox=x=250:y=790:w=1420:h=192:color=0x071219@0.9:t=fill:enable='between(t,6.05,8.25)',drawbox=x=250:y=790:w=12:h=192:color=0xFFD84F:t=fill:enable='between(t,6.05,8.25)',drawtext=fontfile='$fontBold':text='DODGE. PULSE. SURVIVE.':fontsize=68:fontcolor=white:x=300:y=820:enable='between(t,6.05,8.25)',drawtext=fontfile='$fontRegular':text='Captain Vesper takes three direct sonic hits.':fontsize=29:fontcolor=0xDDECEF:x=304:y=914:enable='between(t,6.05,8.25)'[s3]"
+    "[s3]drawbox=x=250:y=790:w=1420:h=192:color=0x071219@0.9:t=fill:enable='between(t,8.9,11.15)',drawbox=x=250:y=790:w=12:h=192:color=0xFFD84F:t=fill:enable='between(t,8.9,11.15)',drawtext=fontfile='$fontBold':text='THE STORM RUN.':fontsize=68:fontcolor=white:x=300:y=820:enable='between(t,8.9,11.15)',drawtext=fontfile='$fontRegular':text='Boost through rain + lightning + moving wind':fontsize=29:fontcolor=0xDDECEF:x=304:y=914:enable='between(t,8.9,11.15)'[s4]"
+    "[s4]drawbox=x=250:y=790:w=1420:h=192:color=0x071219@0.94:t=fill:enable='between(t,11.7,14.25)',drawbox=x=250:y=790:w=12:h=192:color=0xFFD84F:t=fill:enable='between(t,11.7,14.25)',drawtext=fontfile='$fontBold':text='BLOOD LOGIC + THREE.JS WORLD':fontsize=61:fontcolor=0xFFD84F:x=300:y=822:enable='between(t,11.7,14.25)',drawtext=fontfile='$fontRegular':text='Nectar Flight v1.0 | Play free at the link in the post':fontsize=29:fontcolor=white:x=304:y=914:enable='between(t,11.7,14.25)'[out]"
+) -join ';'
+
+& ffmpeg -y -i $flight -i $boss -i $storm -filter_complex $filter -map '[out]' -an `
+    -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags '+faststart' $silent
+if ($LASTEXITCODE -ne 0) { throw 'Live gameplay edit failed.' }
+
+$audio = Join-Path $build 'live-teaser-audio.wav'
+$duration = 14.4
+$tone = "aevalsrc=0.027*(sin(2*PI*110*t)+0.7*sin(2*PI*164.81*t)+0.48*sin(2*PI*220*t)):s=48000:d=$duration"
+$noise = "anoisesrc=color=pink:duration=$duration`:sample_rate=48000:amplitude=0.13"
+$audioFilter = "[0:a]lowpass=f=1500,tremolo=f=2.25:d=0.55,afade=t=in:st=0:d=0.35,afade=t=out:st=13.25:d=1.1[music];[1:a]highpass=f=4000,volume='if(lt(mod(t,0.444),0.035),0.12*exp(-mod(t,0.444)*75),0)':eval=frame[beat];[music][beat]amix=inputs=2:normalize=0,alimiter=limit=0.86[out]"
 & ffmpeg -y -f lavfi -i $tone -f lavfi -i $noise -filter_complex $audioFilter -map '[out]' -c:a pcm_s16le $audio
 if ($LASTEXITCODE -ne 0) { throw 'Audio render failed.' }
 
-& ffmpeg -y -i $silent -i $audio -map '0:v:0' -map '1:a:0' -c:v copy -c:a aac -b:a 192k -shortest -movflags '+faststart' $output
-if ($LASTEXITCODE -ne 0) { throw 'Final mux failed.' }
+& ffmpeg -y -i $silent -i $audio -map '0:v:0' -map '1:a:0' -c:v copy -c:a aac `
+    -b:a 192k -shortest -movflags '+faststart' $output
+if ($LASTEXITCODE -ne 0) { throw 'Final teaser mux failed.' }
 
 Write-Output $output

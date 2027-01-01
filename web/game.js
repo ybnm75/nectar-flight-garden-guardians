@@ -148,6 +148,7 @@
     resetAdventure();
     const preview=new URLSearchParams(location.search);
     if(preview.has('boss')){setMission('hornets');hornets.slice(0,4).forEach(h=>{h.userData.alive=false;h.visible=false;});progress=4;updateHornets(.016);}
+    else if(preview.has('storm'))setMission('storm');
     else if(preview.has('smoke'))setMission('flight');
     else if(preview.has('story')){storyMode='prologue';storyIndex=0;showStory();}
     else showPanel('title');

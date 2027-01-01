@@ -42,7 +42,7 @@ What would you build to test a brand-new programming language?
 
 #GameDevelopment #ProgrammingLanguages #BloodLang #IndieGame #ThreeJS #WebGL #OpenSource #AI
 
-Teaser video: [download the 20-second LinkedIn MP4](https://github.com/ybnm75/nectar-flight-garden-guardians/releases/download/v1.0.0/nectar-flight-linkedin-teaser.mp4).
+Teaser video: [download the 14-second live-gameplay LinkedIn MP4](https://github.com/ybnm75/nectar-flight-garden-guardians/releases/download/v1.0.0/nectar-flight-linkedin-teaser.mp4).
 
 Upload the MP4 directly to LinkedIn so it autoplays in the feed, then paste the post copy above.
 
